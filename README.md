@@ -15,6 +15,17 @@ are out of scope.
 All four ship with `EnabledByDefault: false` — enable them explicitly.
 Curves and durations are hardcoded in `main.js`; there are no settings.
 
+## KDE Store
+
+Each effect is published separately in the KDE Store (KWin Effects):
+
+- [NeiAnimations Scale](https://store.kde.org/p/2385162) — `nei_scale`
+- [NeiAnimations Maximize](https://store.kde.org/p/2385163) — `nei_maximize`
+- [NeiAnimations Squash](https://store.kde.org/p/2385164) — `nei_squash`
+- [NeiAnimations Fading Popups](https://store.kde.org/p/2385165) — `nei_fadingpopups`
+
+`nei-animations-logo.svg` is the logo used for the store products.
+
 ## Curves vs. stock Plasma
 
 ![NeiAnimations curves vs. stock Plasma 6.8.4, Caelestia and Kinetic](curvas-neianimations.png)
