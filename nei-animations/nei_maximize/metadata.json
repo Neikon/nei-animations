@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "NeiAnimations"
+            }
+        ],
+        "Category": "Window Maximize Animation",
+        "Description": "NeiAnimations maximize: standard curve (OutCubic), 600 ms.",
+        "EnabledByDefault": false,
+        "Icon": "preferences-system-windows-effect-maximize",
+        "Id": "nei_maximize",
+        "License": "GPL",
+        "Name": "NeiAnimations Maximize",
+        "Version": "1.0"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript",
+    "X-KWin-Exclusive-Category": "maximize"
+}

@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "NeiAnimations"
+            }
+        ],
+        "Category": "Window Open/Close Animation",
+        "Description": "NeiAnimations window open/close: OutBack scale-in, InCubic close.",
+        "EnabledByDefault": false,
+        "Icon": "preferences-system-windows-effect-scale",
+        "Id": "nei_scale",
+        "License": "GPL",
+        "Name": "NeiAnimations Scale",
+        "Version": "1.0"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript",
+    "X-KWin-Exclusive-Category": "toplevel-open-close-animation"
+}

@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "NeiAnimations"
+            }
+        ],
+        "Category": "Window Minimize Animation",
+        "Description": "NeiAnimations minimize/unminimize: InCubic 300 ms / OutExpo 500 ms.",
+        "EnabledByDefault": false,
+        "Icon": "preferences-system-windows-effect-squash",
+        "Id": "nei_squash",
+        "License": "GPL",
+        "Name": "NeiAnimations Squash",
+        "Version": "1.0"
+    },
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript",
+    "X-KWin-Exclusive-Category": "minimize"
+}
