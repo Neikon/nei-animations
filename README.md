@@ -1,5 +1,9 @@
 # NeiAnimations
 
+<p align="center">
+  <img src="nei-animations-logo.svg" alt="NeiAnimations logo" width="128">
+</p>
+
 Caelestia-inspired window animations for KWin (Plasma 6). Four independent,
 self-contained JS effects: no dependency on Kinetic, Caelestia or any other
 project. Window animations only — shell UI and workspace/layer animations
@@ -14,17 +18,6 @@ are out of scope.
 
 All four ship with `EnabledByDefault: false` — enable them explicitly.
 Curves and durations are hardcoded in `main.js`; there are no settings.
-
-## KDE Store
-
-Each effect is published separately in the KDE Store (KWin Effects):
-
-- [NeiAnimations Scale](https://store.kde.org/p/2385162) — `nei_scale`
-- [NeiAnimations Maximize](https://store.kde.org/p/2385163) — `nei_maximize`
-- [NeiAnimations Squash](https://store.kde.org/p/2385164) — `nei_squash`
-- [NeiAnimations Fading Popups](https://store.kde.org/p/2385165) — `nei_fadingpopups`
-
-`nei-animations-logo.svg` is the logo used for the store products.
 
 ## Curves vs. stock Plasma
 
@@ -42,7 +35,24 @@ easing curves — see `informe-caelestial-kwin.md`.
 
 ## Installation
 
-### Option A — release tarballs (recommended)
+### Option A — KDE Store (recommended)
+
+Each effect is a separate KDE Store product:
+
+- [NeiAnimations Scale](https://store.kde.org/p/2385162) — `nei_scale`
+- [NeiAnimations Maximize](https://store.kde.org/p/2385163) — `nei_maximize`
+- [NeiAnimations Squash](https://store.kde.org/p/2385164) — `nei_squash`
+- [NeiAnimations Fading Popups](https://store.kde.org/p/2385165) — `nei_fadingpopups`
+
+Install each one from **System Settings → Window Management → Desktop
+Effects** using the **Get New…** button, then enable them:
+
+- On Plasma 6.4+, select Scale, Maximize and Squash in **System
+  Settings → Animations** (Window open/close, Window maximize, Window
+  minimize) and enable Fading Popups in **Desktop Effects**.
+- On Plasma 6 before 6.4, enable all four in **Desktop Effects**.
+
+### Option B — release tarballs
 
 Download the per-effect tarballs from the
 [v1.0 release](https://github.com/Neikon/nei-animations/releases/tag/v1.0)
@@ -56,10 +66,9 @@ kpackagetool6 --type KWin/Effect --install nei_fadingpopups-1.0.tar.gz
 ```
 
 If an effect is already installed, use `--upgrade <file>` instead.
-Then enable each effect in **System Settings → Window Management →
-Desktop Effects**.
+Then enable each effect as in Option A.
 
-### Option B — manual install from source
+### Option C — manual install from source
 
 ```sh
 cp -r nei-animations/nei_* ~/.local/share/kwin/effects/
@@ -85,9 +94,10 @@ qdbus-qt6 org.kde.KWin /Effects org.kde.kwin.Effects.unloadEffect scale
 
 ## Uninstall
 
-If installed from a tarball, remove each effect with
-`kpackagetool6 --type KWin/Effect --remove <id>`; if installed manually,
-delete `~/.local/share/kwin/effects/nei_*`. Then set `<id>Enabled=false`
+If installed from the KDE Store, uninstall each effect from the same
+**Get New…** dialog in **Desktop Effects**. If installed from a tarball, remove
+each effect with `kpackagetool6 --type KWin/Effect --remove <id>`; if installed
+manually, delete `~/.local/share/kwin/effects/nei_*`. Then set `<id>Enabled=false`
 in `kwinrc`, unload each effect with `unloadEffect`, and re-enable the
 built-ins you replaced.
 
