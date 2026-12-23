@@ -13,6 +13,13 @@ ningún otro proyecto. Cada efecto es un paquete KWin/Effect con
 
 Todos con `EnabledByDefault: false`: hay que activarlos explícitamente.
 
+## Curvas frente a Plasma stock
+
+Comparación de las curvas de NeiAnimations con las de Plasma 6.8.4 de
+serie y con Caelestia (curvas Bézier de referencia) y Kinetic:
+
+![Curvas de NeiAnimations frente a Plasma 6.8.4 stock, Caelestia y Kinetic](curvas-plasma-caelestial-kinetic.png)
+
 ## Instalación
 
 ```sh
@@ -36,3 +43,13 @@ nuevo a `~/.local/share/kwin/effects/` (sin paso de generación).
 Ver `NOTICE.md` para el origen histórico y `informe-caelestial-kwin.md`
 para el análisis de curvas (documento de investigación, no una
 dependencia).
+
+## Agradecimientos
+
+Este trabajo se basa en el de otros proyectos, y les damos las gracias:
+
+- **[Kinetic](https://github.com/gurrgur/kwin-effects-kinetic)**:
+  los efectos JS de ventana de los que parte NeiAnimations.
+- **[Caelestia](https://github.com/caelestia-dots/caelestia)** (y su
+  configuración con Hyprland): las curvas y duraciones de referencia que
+  inspiraron las animaciones de NeiAnimations.
