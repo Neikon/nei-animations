@@ -11,9 +11,7 @@ transitions.
 
 ## Demo
 
-<video controls src="neianimations-demo.mp4"></video>
-
-[Download the demo video](neianimations-demo.mp4)
+[Download the demo video](neianimations-demo.mp4) (28 s, H.264)
 
 ## Installation
 
