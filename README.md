@@ -15,10 +15,11 @@ Todos con `EnabledByDefault: false`: hay que activarlos explícitamente.
 
 ## Curvas frente a Plasma stock
 
-Comparación de las curvas de NeiAnimations con las de Plasma 6.8.4 de
-serie y con Caelestia (curvas Bézier de referencia) y Kinetic:
+Las curvas que se obtienen al instalar NeiAnimations (morado) frente a las
+de Plasma 6.8.4 de serie, Caelestia (curvas Bézier de referencia) y Kinetic.
+Cada panel muestra la curva y la duración real de cada efecto:
 
-![Curvas de NeiAnimations frente a Plasma 6.8.4 stock, Caelestia y Kinetic](curvas-plasma-caelestial-kinetic.png)
+![Curvas de NeiAnimations frente a Plasma 6.8.4 stock, Caelestia y Kinetic](curvas-neianimations.png)
 
 ## Instalación
 

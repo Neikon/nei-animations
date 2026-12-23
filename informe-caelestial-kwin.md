@@ -137,7 +137,7 @@ Caelestia; su punto débil es la apertura (demasiado «suave» frente a
 en cierre y movimiento. Un efecto JS «Caelestia» debería tomar `OutExpo` para
 abrir, `InCubic` para cerrar, `OutCubic` para mover/maximizar y `OutCubic` para
 popups — exactamente el mapeo numérico ya calculado. Gráfica:
-`curvas-plasma-caelestial-kinetic.png`.
+`curvas-neianimations.png` (con la serie de NeiAnimations añadida).
 - Comportamiento exacto con ventanas Wayland vs XWayland, y exclusividad con
   otros efectos de apertura/cierre, por verificar en la Fase 1.
 - `emphasized` multi-segmento solo es reproducible en C++; en JS se pierde.
