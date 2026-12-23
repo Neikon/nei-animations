@@ -1,27 +1,27 @@
 # NeiAnimations
 
-Efectos de ventana para KWin (Plasma 6), autocontenidos: no dependen de
-ningún otro proyecto. Cada efecto es un paquete KWin/Effect con
-`contents/code/main.js` y `metadata.json`.
+Self-contained window effects for KWin (Plasma 6): they do not depend on
+any other project. Each effect is a KWin/Effect package with
+`contents/code/main.js` and `metadata.json`.
 
-| Efecto | ID | Animación |
+| Effect | ID | Animation |
 |---|---|---|
-| Apertura/cierre | `nei_scale` | Apertura: escala `OutBack` 500 ms + opacidad `OutCubic` 200 ms · Cierre: `InCubic` 200 ms |
-| Maximizar | `nei_maximize` | `OutCubic` 600 ms |
-| Minimizar | `nei_squash` | Minimizar: `InCubic` 300 ms · Desminimizar: `OutExpo` 500 ms |
+| Open/close | `nei_scale` | Open: scale `OutBack` 500 ms + opacity `OutCubic` 200 ms · Close: `InCubic` 200 ms |
+| Maximize | `nei_maximize` | `OutCubic` 600 ms |
+| Minimize | `nei_squash` | Minimize: `InCubic` 300 ms · Unminimize: `OutExpo` 500 ms |
 | Popups | `nei_fadingpopups` | `OutCubic` 200 ms |
 
-Todos con `EnabledByDefault: false`: hay que activarlos explícitamente.
+All have `EnabledByDefault: false`: they must be enabled explicitly.
 
-## Curvas frente a Plasma stock
+## Curves vs. stock Plasma
 
-Las curvas que se obtienen al instalar NeiAnimations (morado) frente a las
-de Plasma 6.8.4 de serie, Caelestia (curvas Bézier de referencia) y Kinetic.
-Cada panel muestra la curva y la duración real de cada efecto:
+The curves you get when installing NeiAnimations (purple) compared with
+stock Plasma 6.8.4, Caelestia (reference Bézier curves) and Kinetic.
+Each panel shows the curve and the real duration of each effect:
 
-![Curvas de NeiAnimations frente a Plasma 6.8.4 stock, Caelestia y Kinetic](curvas-neianimations.png)
+![NeiAnimations curves vs. stock Plasma 6.8.4, Caelestia and Kinetic](curvas-neianimations.png)
 
-## Instalación
+## Installation
 
 ```sh
 cp -r nei-animations/nei_* ~/.local/share/kwin/effects/
@@ -31,26 +31,25 @@ for id in nei_scale nei_maximize nei_squash nei_fadingpopups; do
 done
 ```
 
-Para sustituir los integrados, desactiva también `scale`, `maximize`,
-`squash` y `fadingpopups` en `kwinrc` (`<id>Enabled=false`) y descárgalos
-con `unloadEffect`.
+To replace the built-in effects, also disable `scale`, `maximize`,
+`squash` and `fadingpopups` in `kwinrc` (`<id>Enabled=false`) and unload
+them with `unloadEffect`.
 
-## Desarrollo
+## Development
 
-`nei-animations/` es la fuente de verdad: edita los `main.js` y
-`metadata.json` directamente, verifica con `node --check` y copia de
-nuevo a `~/.local/share/kwin/effects/` (sin paso de generación).
+`nei-animations/` is the source of truth: edit the `main.js` and
+`metadata.json` files directly, verify with `node --check`, and copy them
+again to `~/.local/share/kwin/effects/` (no generation step).
 
-Ver `NOTICE.md` para el origen histórico y `informe-caelestial-kwin.md`
-para el análisis de curvas (documento de investigación, no una
-dependencia).
+See `NOTICE.md` for the historical origin and `informe-caelestial-kwin.md`
+for the curve analysis (a research document, not a dependency).
 
-## Agradecimientos
+## Acknowledgements
 
-Este trabajo se basa en el de otros proyectos, y les damos las gracias:
+This work builds on other projects, and we thank them:
 
 - **[Kinetic](https://github.com/gurrgur/kwin-effects-kinetic)**:
-  los efectos JS de ventana de los que parte NeiAnimations.
-- **[Caelestia](https://github.com/caelestia-dots/caelestia)** (y su
-  configuración con Hyprland): las curvas y duraciones de referencia que
-  inspiraron las animaciones de NeiAnimations.
+  the JS window effects NeiAnimations builds on.
+- **[Caelestia](https://github.com/caelestia-dots/caelestia)** (and its
+  Hyprland configuration): the reference curves and durations that
+  inspired NeiAnimations' animations.
