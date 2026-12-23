@@ -9,6 +9,12 @@ Scale for opening and closing windows, Maximize for maximizing and restoring
 them, Squash for minimizing and restoring them, and Fading Popups for popup
 transitions.
 
+## Demo
+
+<video controls src="neianimations-demo.mp4"></video>
+
+[Download the demo video](neianimations-demo.mp4)
+
 ## Installation
 
 ### Option A — KDE Store (recommended)
