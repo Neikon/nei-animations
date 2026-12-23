@@ -1,7 +1,8 @@
 # NeiAnimations
 
-Efectos de ventana para KWin (Plasma 6) inspirados en Caelestia/Hyprland,
-basados en los efectos JS de Kinetic con curvas y duraciones ajustadas.
+Efectos de ventana para KWin (Plasma 6), autocontenidos: no dependen de
+ningún otro proyecto. Cada efecto es un paquete KWin/Effect con
+`contents/code/main.js` y `metadata.json`.
 
 | Efecto | ID | Animación |
 |---|---|---|
@@ -28,8 +29,10 @@ con `unloadEffect`.
 
 ## Desarrollo
 
-`build_nei_animations.py` regenera `nei-animations/` parcheando los
-fuentes de Kinetic (clon en `/tmp/opencode/kinetic`); ajusta `SRC` si tu
-clon está en otro sitio. Ver `informe-caelestial-kwin.md` para el análisis
-de curvas (Plasma 6.8.4 vs. Caelestia vs. Kinetic) y las gráficas
-`curvas-*.png`.
+`nei-animations/` es la fuente de verdad: edita los `main.js` y
+`metadata.json` directamente, verifica con `node --check` y copia de
+nuevo a `~/.local/share/kwin/effects/` (sin paso de generación).
+
+Ver `NOTICE.md` para el origen histórico y `informe-caelestial-kwin.md`
+para el análisis de curvas (documento de investigación, no una
+dependencia).

@@ -49,13 +49,13 @@ var squashEffect = {
 
         window.minimizeAnimation = animate({
             window: window,
-            duration: animationTime(300), // windowsOut: speed 3 = 300 ms
+            duration: animationTime(300),
             animations: [
                 {
                     type: Effect.Scale,
                     from: 1,
                     to: scl,
-                    curve: QEasingCurve.InCubic // emphasizedAccel (best fit, RMSE 0.0246)
+                    curve: QEasingCurve.InCubic // best fit (RMSE 0.0246)
                 },
                 {
                     type: Effect.Opacity,
@@ -73,7 +73,7 @@ var squashEffect = {
                         value1: -(sourceRect.x + sourceRect.width / 2 - targetRect.x - targetRect.width / 2),
                         value2: -(sourceRect.y + sourceRect.height / 2 - targetRect.y - targetRect.height / 2)
                     },
-                    curve: QEasingCurve.InCubic // emphasizedAccel
+                    curve: QEasingCurve.InCubic
                 },
             ]
         });
@@ -111,7 +111,7 @@ var squashEffect = {
 
         window.unminimizeAnimation = animate({
             window: window,
-            duration: animationTime(500), // windowsIn: speed 5 = 500 ms
+            duration: animationTime(500),
             animations: [
                 {
                     type: Effect.Scale,

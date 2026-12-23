@@ -23,7 +23,7 @@ class NeiMaximizeEffect {
     }
 
     loadConfig() {
-        this.duration = animationTime(600); // windowsMove: speed 6 = 600 ms
+        this.duration = animationTime(600);
     }
 
     manage(window) {
@@ -55,7 +55,7 @@ class NeiMaximizeEffect {
                     type: Effect.CrossFadePrevious,
                     to: 1.0,
                     from: this.snappiness,
-                    curve: QEasingCurve.OutCubic // standard (best fit, RMSE 0.0393)
+                    curve: QEasingCurve.OutCubic // best fit (RMSE 0.0393)
                 }]
             });
         }
@@ -81,7 +81,7 @@ class NeiMaximizeEffect {
                     value1: oldGeometry.width + this.snappiness * (newGeometry.width - oldGeometry.width),
                     value2: oldGeometry.height + this.snappiness * (newGeometry.height - oldGeometry.height)
                 },
-                curve: QEasingCurve.OutCubic // standard (best fit, RMSE 0.0393)
+                curve: QEasingCurve.OutCubic // best fit (RMSE 0.0393)
             }, {
                 type: Effect.Translation,
                 to: {
@@ -92,7 +92,7 @@ class NeiMaximizeEffect {
                     value1: (1-this.snappiness) * (oldGeometry.x - newGeometry.x - (newGeometry.width / 2 - oldGeometry.width / 2)),
                     value2: (1-this.snappiness) * (oldGeometry.y - newGeometry.y - (newGeometry.height / 2 - oldGeometry.height / 2))
                 },
-                curve: QEasingCurve.OutCubic // standard (best fit, RMSE 0.0393)
+                curve: QEasingCurve.OutCubic // best fit (RMSE 0.0393)
             }]
         });
     }

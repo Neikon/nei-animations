@@ -106,17 +106,17 @@ class NeiScaleEffect {
         this.setupForcedRoles(window);
         window.scaleInAnimation = animate({
             window: window,
-            duration: animationTime(500), // windowsIn: speed 5 = 500 ms
+            duration: animationTime(500),
             animations: [
                 {
                     type: Effect.Scale,
                     from: 0.9,
-                    curve: QEasingCurve.OutBack // expressiveDefaultSpatial: OutBack (RMSE 0.0574) preferred over OutQuint (0.0429) for bounce
+                    curve: QEasingCurve.OutBack // bounce preferred over OutQuint: RMSE 0.0574 vs 0.0429
                 },
                 {
                     type: Effect.Opacity,
                     from: 1/12,
-                    curve: QEasingCurve.OutCubic, // expressiveDefaultEffects
+                    curve: QEasingCurve.OutCubic,
                     duration: animationTime(200),
                 }
 
@@ -150,7 +150,7 @@ class NeiScaleEffect {
                     type: Effect.Scale,
                     from: 1 - 0.1 / 10,
                     to: 0.925,
-                    curve: QEasingCurve.InCubic // emphasizedAccel (best fit, RMSE 0.0246)
+                    curve: QEasingCurve.InCubic // best fit (RMSE 0.0246)
                 },
                 {
                     type: Effect.Opacity,
