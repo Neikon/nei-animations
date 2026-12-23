@@ -1,179 +1,180 @@
-# Traer las animaciones de Caelestia (Quickshell) a KDE Plasma como efecto de escritorio
+# Bringing Caelestia (Quickshell) animations to KDE Plasma as a desktop effect
 
-Fecha: 2026-12-23. Investigación de viabilidad, sin prototipo construido todavía.
+Date: 2026-12-23. Feasibility research, without a prototype built yet.
 
-## Conclusión corta
+## Short conclusion
 
-Sí, pero solo la parte de **ventanas del compositor** (abrir, cerrar, minimizar,
-maximizar, popups), no la UI del shell (barra, lanzador, notificaciones,
-workspaces de Hyprland).
+Yes, but only the **compositor window** part (open, close, minimize,
+maximize, popups), not the shell UI (bar, launcher, notifications,
+Hyprland workspaces).
 
-La ruta que cumple «instalar un efecto como los de la KDE Store» es un efecto
-**JS** estilo Kinetic. La fidelidad de las curvas de Caelestia será aproximada:
-KWin en JS solo acepta curvas nombradas de `QEasingCurve`, no Bézier
-personalizado. Si se quiere la curva exacta, hace falta un efecto **C++**,
-que sí puede construir `QEasingCurve::BezierSpline`, pero hay que compilarlo.
+The route that satisfies "install an effect like those in the KDE Store"
+is a **JS** effect in the style of Kinetic. Caelestia's curve fidelity
+will be approximate: KWin in JS only accepts named `QEasingCurve` curves,
+not custom Bézier curves. If the exact curve is wanted, a **C++** effect
+is needed, which can build `QEasingCurve::BezierSpline`, but it has to
+be compiled.
 
-## Qué se puede y qué no se puede traer
+## What can and cannot be brought over
 
-| Parte de Caelestia | ¿Como efecto KWin? |
+| Caelestia part | As a KWin effect? |
 |---|---|
-| Abrir/cerrar ventanas (`windowsIn`/`windowsOut` de Hyprland) | Sí: `effects.windowAdded` / `effects.windowClosed` + `animate()` |
-| Minimizar/maximizar | Sí, mismo mecanismo que Kinetic (`kinetic_squash`, `kinetic_maximize`) |
-| Popups / capas (`layerIn`/`layerOut`) | Parcial: popups de KWin (`kinetic_fadingpopups`), no capas de Hyprland |
-| Barra, lanzador, notificaciones, OSD de Quickshell | No: es UI de Plasma/Quickshell, no del compositor |
-| Cambio de workspace de Hyprland | No tal cual: en KWin es otro efecto (cambio de escritorio) |
-| Colores/tokens Material 3 de Caelestia | Fuera de alcance: eso sería tema de Plasma, no efecto |
+| Open/close windows (Hyprland `windowsIn`/`windowsOut`) | Yes: `effects.windowAdded` / `effects.windowClosed` + `animate()` |
+| Minimize/maximize | Yes, same mechanism as Kinetic (`kinetic_squash`, `kinetic_maximize`) |
+| Popups / layers (`layerIn`/`layerOut`) | Partial: KWin popups (`kinetic_fadingpopups`), not Hyprland layers |
+| Quickshell bar, launcher, notifications, OSD | No: it is Plasma/Quickshell UI, not the compositor |
+| Hyprland workspace switching | Not as-is: in KWin it is another effect (desktop switching) |
+| Caelestia Material 3 colors/tokens | Out of scope: that would be a Plasma theme, not an effect |
 
-## Evidencia en el fuente actual de KWin
+## Evidence in the current KWin source
 
-Clon de verificación: `/tmp/opencode/kwin-probe` (rama actual al investigar).
+Verification clone: `/tmp/opencode/kwin-probe` (current branch when researching).
 
-### JS: `animate()` solo acepta `QEasingCurve::Type` (un número)
+### JS: `animate()` only accepts `QEasingCurve::Type` (a number)
 
-- `src/scripting/scriptedeffect.cpp:92-98`: la forma objeto de `animate()`
-  lee `curve` solo si `isNumber()` y la guarda como `QEasingCurve::Type`.
-- `src/scripting/scriptedeffect.cpp:477-488`: la forma legacy
-  `animate(window, ..., int curve, ...)` hace `qec.setType(...)` si
-  `curve < QEasingCurve::Custom`, o `GaussianCurve` especial. Nada más.
-- Consecuencia: pasar `QEasingCurve.BezierSpline` (45) desde JS solo
-  selecciona el tipo, sin poder añadir segmentos con
-  `addCubicBezierSegment()`. No hay API JS para puntos de control.
+- `src/scripting/scriptedeffect.cpp:92-98`: the object form of `animate()`
+  reads `curve` only if `isNumber()` and stores it as `QEasingCurve::Type`.
+- `src/scripting/scriptedeffect.cpp:477-488`: the legacy form
+  `animate(window, ..., int curve, ...)` calls `qec.setType(...)` if
+  `curve < QEasingCurve::Custom`, or a special `GaussianCurve`. Nothing else.
+- Consequence: passing `QEasingCurve.BezierSpline` (45) from JS only
+  selects the type, with no way to add segments with
+  `addCubicBezierSegment()`. There is no JS API for control points.
 
-### C++: el motor sí soporta Bézier personalizado
+### C++: the engine does support custom Bézier curves
 
 - `src/effect/animationeffect.h:387`: `animate(..., const QEasingCurve &curve, ...)`.
 - `src/effect/animationeffect.cpp:264`: `animation.timeLine.setEasingCurve(curve)`.
 - `src/effect/timeline.cpp:195-198`: `TimeLine::setEasingCurve(const QEasingCurve &)`
-  guarda el objeto completo.
-- Por tanto un efecto C++ puede hacer `QEasingCurve(QEasingCurve::BezierSpline)`
-  + `addCubicBezierSegment()` con los puntos exactos de Caelestia, incluidos
-  los multi-segmento (p. ej. `emphasized`, 12 valores = 2 segmentos de 6).
+  stores the complete object.
+- So a C++ effect can do `QEasingCurve(QEasingCurve::BezierSpline)`
+  + `addCubicBezierSegment()` with Caelestia's exact points, including
+  multi-segment ones (e.g. `emphasized`, 12 values = 2 segments of 6).
 
-### QML declarativo: descartado para esto
+### Declarative QML: discarded for this
 
-- `examples/quick-effect/package/contents/ui/main.qml` es un `SceneEffect`
-  con `delegate` por pantalla: un takeover de pantalla completa por monitor,
-  con `ScreenEdgeHandler`/`ShortcutHandler`. No hay gancho por ventana ni
-  `animate()` en esa API. Sirve para overlays, no para abrir/cerrar ventanas.
+- `examples/quick-effect/package/contents/ui/main.qml` is a `SceneEffect`
+  with a per-screen `delegate`: a full-screen takeover per monitor,
+  with `ScreenEdgeHandler`/`ShortcutHandler`. There is no per-window hook
+  nor `animate()` in that API. It suits overlays, not opening/closing windows.
 
-## Las curvas de Caelestia y su mapeo a JS
+## Caelestia's curves and their mapping to JS
 
-Valores de `plugin/src/Caelestia/Config/tokens.hpp` (shell de Caelestia) y
+Values from `plugin/src/Caelestia/Config/tokens.hpp` (Caelestia shell) and
 `hypr/hyprland/animations.lua`:
 
-- Duraciones: small 200, normal 400, large 600, extraLarge 1000;
+- Durations: small 200, normal 400, large 600, extraLarge 1000;
   expressiveSpatial 350/500/650 (fast/default/slow);
   expressiveEffects 150/200/300.
-- `emphasizedDecel` `{0.05, 0.7, 0.1, 1}` (apertura, `windowsIn`)
-- `emphasizedAccel` `{0.3, 0, 0.8, 0.15}` (cierre, `windowsOut`)
-- `standard` `{0.2, 0, 0, 1}` (movimiento)
-- `expressive*Spatial` con `y > 1` (p. ej. `{0.42, 1.67, 0.21, 0.9}`):
-  overshoot / rebote leve.
-- `expressive*Effects` sin overshoot (`y ≈ 0.8–0.94`).
+- `emphasizedDecel` `{0.05, 0.7, 0.1, 1}` (open, `windowsIn`)
+- `emphasizedAccel` `{0.3, 0, 0.8, 0.15}` (close, `windowsOut`)
+- `standard` `{0.2, 0, 0, 1}` (movement)
+- `expressive*Spatial` with `y > 1` (e.g. `{0.42, 1.67, 0.21, 0.9}`):
+  overshoot / slight bounce.
+- `expressive*Effects` without overshoot (`y ≈ 0.8–0.94`).
 
-Mapeo aproximado a tipos nombrados de Qt (aproximación por forma, no medida
-numéricamente; perderá parte del carácter «expressive»):
+Approximate mapping to named Qt types (shape approximation, not
+numerically measured; it will lose part of the "expressive" character):
 
-| Caelestia | JS (`QEasingCurve`) | Duración sugerida |
+| Caelestia | JS (`QEasingCurve`) | Suggested duration |
 |---|---|---|
-| emphasizedDecel (abrir) | `OutQuart` (alternativa: `OutCubic`, como Kinetic usa `OutExpo`) | 400 ms |
-| emphasizedAccel (cerrar) | `InQuart` / `InCubic` | 200 ms |
-| standard (mover) | `InOutCubic` | 400 ms |
+| emphasizedDecel (open) | `OutQuart` (alternative: `OutCubic`, as Kinetic uses `OutExpo`) | 400 ms |
+| emphasizedAccel (close) | `InQuart` / `InCubic` | 200 ms |
+| standard (move) | `InOutCubic` | 400 ms |
 | expressiveSpatial (overshoot) | `OutBack` | 500 ms |
 | expressiveEffects | `OutCubic` / `OutQuart` | 200 ms |
 
-`animationTime(ms)` respeta el ajuste global de velocidad de animación de
-KWin, como ya hace Kinetic.
+`animationTime(ms)` respects KWin's global animation speed setting,
+as Kinetic already does.
 
-## Ruta recomendada
+## Recommended route
 
-1. **Fase 1 — prototipo JS** (sin compilar, instalable con
-   `kpackagetool6 --type KWin/Effect` y publicable en la KDE Store, igual que
-   Kinetic): paquete `caelestial/` con `metadata.json`
-   (`X-Plasma-API: javascript`) y `contents/code/main.js` con
-   `windowAdded`/`windowClosed`, animando `Effect.Scale` + `Effect.Opacity`
-   (y `Effect.Translation` si conviene) con las curvas/duraciones de la tabla.
-   Verificar entonces los ganchos de minimizar/maximizar y si conviene
-   `X-KWin-Exclusive-Category` como Kinetic.
-2. **Fase 2 (solo si la fidelidad importa) — efecto C++**: mismo diseño, pero
-   construyendo `QEasingCurve::BezierSpline` con los puntos exactos de
-   `tokens.hpp`. Coste: compilar contra Qt/KF6 de la versión de Plasma, y
-   distribuir binario o script de build. Ya no es «descargar y activar».
+1. **Phase 1 — JS prototype** (no compiling, installable with
+   `kpackagetool6 --type KWin/Effect` and publishable in the KDE Store, like
+   Kinetic): `caelestial/` package with `metadata.json`
+   (`X-Plasma-API: javascript`) and `contents/code/main.js` with
+   `windowAdded`/`windowClosed`, animating `Effect.Scale` + `Effect.Opacity`
+   (and `Effect.Translation` if appropriate) with the table's
+   curves/durations. Then verify the minimize/maximize hooks and whether
+   `X-KWin-Exclusive-Category` as in Kinetic is appropriate.
+2. **Phase 2 (only if fidelity matters) — C++ effect**: same design, but
+   building `QEasingCurve::BezierSpline` with the exact points from
+   `tokens.hpp`. Cost: compiling against the Qt/KF6 of the Plasma version,
+   and distributing a binary or build script. It is no longer "download and enable".
 
-## Riesgos / lo no verificado
+## Risks / unverified
 
-- El mapeo de curvas es cualitativo; habría que probarlo a ojo en Plasma real
-  (no se ha instalado ni ejecutado ningún prototipo).
+- The curve mapping is qualitative; it would need to be checked by eye in
+  real Plasma (no prototype has been installed or run).
 
-## Anexo: Plasma 6.8.4 por defecto vs. Caelestia vs. Kinetic (verificado en fuente)
+## Appendix: Plasma 6.8.4 defaults vs. Caelestia vs. Kinetic (verified in source)
 
-Fuente: tag `v6.8.4` de KWin (`src/plugins/*/package/contents/code/main.js` y
-`metadata.json`). Solo curvas nombradas de `QEasingCurve`; si un `animate()` no
-declara `curve`, el valor por defecto es `Linear` (`scriptedeffect.cpp`).
+Source: KWin tag `v6.8.4` (`src/plugins/*/package/contents/code/main.js` and
+`metadata.json`). Only named `QEasingCurve` curves; if an `animate()` does not
+declare `curve`, the default is `Linear` (`scriptedeffect.cpp`).
 
-| Efecto Plasma 6.8.4 | Activado por defecto | Apertura | Cierre / resto |
+| Plasma 6.8.4 effect | Enabled by default | Open | Close / rest |
 |---|---|---|---|
-| `scale` | Sí (`toplevel-open-close-animation`) | `OutCubic`, 200 ms, escala 0.8 + opacidad | `InCubic`, 200 ms |
-| `fade` | No | `Linear` implícito, 150 ms | `OutQuart`, 600 ms (150×4) |
-| `maximize` (Stretch) | Sí | `OutCubic`, 250 ms | — |
-| `squash` | Sí | Minimizar `InCubic`, 250 ms; desminimizar `OutCubic`, 250 ms | — |
-| `fadingpopups` | Sí | `Linear`, 150 ms | `OutQuart`, 600 ms (150×4) |
-| `fullscreen` | Sí | `OutCubic`, 250 ms | — |
+| `scale` | Yes (`toplevel-open-close-animation`) | `OutCubic`, 200 ms, scale 0.8 + opacity | `InCubic`, 200 ms |
+| `fade` | No | Implicit `Linear`, 150 ms | `OutQuart`, 600 ms (150×4) |
+| `maximize` (Stretch) | Yes | `OutCubic`, 250 ms | — |
+| `squash` | Yes | Minimize `InCubic`, 250 ms; unminimize `OutCubic`, 250 ms | — |
+| `fadingpopups` | Yes | `Linear`, 150 ms | `OutQuart`, 600 ms (150×4) |
+| `fullscreen` | Yes | `OutCubic`, 250 ms | — |
 
-RMSE frente a la curva Bézier de Caelestia (tiempo normalizado, 401 puntos;
-menor = más parecido):
+RMSE against Caelestia's Bézier curve (normalized time, 401 points;
+lower = more similar):
 
-| Acción | Plasma 6.8 | Kinetic |
+| Action | Plasma 6.8 | Kinetic |
 |---|---|---|
-| Abrir (`emphasizedDecel`) | `OutCubic`: 0.1722 | `OutExpo`: **0.0496** |
-| Cerrar (`emphasizedAccel`) | `InCubic`: **0.0246** | `Linear`: 0.2694 |
-| Mover/maximizar (`standard`) | `OutCubic`: **0.0393** | `OutExpo`: 0.1573 |
-| Popups (`expressiveDefaultEffects`) | `Linear` entrada: 0.2884 | `OutCubic`: **0.0211** |
+| Open (`emphasizedDecel`) | `OutCubic`: 0.1722 | `OutExpo`: **0.0496** |
+| Close (`emphasizedAccel`) | `InCubic`: **0.0246** | `Linear`: 0.2694 |
+| Move/maximize (`standard`) | `OutCubic`: **0.0393** | `OutExpo`: 0.1573 |
+| Popups (`expressiveDefaultEffects`) | `Linear` entry: 0.2884 | `OutCubic`: **0.0211** |
 
-Lectura: Plasma ya usa en cierre y movimiento la curva nombrada más cercana a
-Caelestia; su punto débil es la apertura (demasiado «suave» frente a
-`emphasizedDecel`) y los popups. Kinetic gana en apertura y popups, pero pierde
-en cierre y movimiento. Un efecto JS «Caelestia» debería tomar `OutExpo` para
-abrir, `InCubic` para cerrar, `OutCubic` para mover/maximizar y `OutCubic` para
-popups — exactamente el mapeo numérico ya calculado. Gráfica:
-`curvas-neianimations.png` (con la serie de NeiAnimations añadida).
-- Comportamiento exacto con ventanas Wayland vs XWayland, y exclusividad con
-  otros efectos de apertura/cierre, por verificar en la Fase 1.
-- `emphasized` multi-segmento solo es reproducible en C++; en JS se pierde.
+Reading: Plasma already uses, for closing and movement, the named curve
+closest to Caelestia; its weak point is opening (too "smooth" against
+`emphasizedDecel`) and popups. Kinetic wins on opening and popups, but
+loses on closing and movement. A "Caelestia" JS effect should take `OutExpo`
+for opening, `InCubic` for closing, `OutCubic` for move/maximize and `OutCubic`
+for popups — exactly the numeric mapping already calculated. Chart:
+`curvas-neianimations.png` (with the NeiAnimations series added).
+- Exact behavior with Wayland vs XWayland windows, and exclusivity with
+  other open/close effects, to verify in Phase 1.
+- Multi-segment `emphasized` is only reproducible in C++; in JS it is lost.
 
-## Instalación verificada (2026-12-23)
+## Verified installation (2026-12-23)
 
-Generado con `/tmp/opencode/build_caelestial.py` a partir de Kinetic y
-instalado en `~/.local/share/kwin/effects/caelestial_*` (no en
-`kwin/scripts/`: `scriptedeffect.cpp:177` busca
+Generated with `/tmp/opencode/build_caelestial.py` from Kinetic and
+installed in `~/.local/share/kwin/effects/caelestial_*` (not in
+`kwin/scripts/`: `scriptedeffect.cpp:177` looks for
 `kwin/effects/<id>/contents/code/main.js`).
 
-Persistencia en `~/.config/kwinrc` `[Plugins]` (KWin abre `kwinrc`,
+Persistence in `~/.config/kwinrc` `[Plugins]` (KWin opens `kwinrc`,
 `main.cpp:86`): `caelestial_{scale,maximize,squash,fadingpopups}Enabled=true`
-y `scale/maximize/squash/fadingpopupsEnabled=false`. Ojo: `kwriteconfig6`
-sin `--file` escribe en `kdeglobals`, no en `kwinrc`.
+and `scale/maximize/squash/fadingpopupsEnabled=false`. Note: `kwriteconfig6`
+without `--file` writes to `kdeglobals`, not to `kwinrc`.
 
-Verificado en vivo (Wayland, Plasma 6.8.4): `isEffectLoaded` = `true` para
-las 4 `caelestial_*` y `false` para los integrados; `node --check` OK en los
-4 `main.js`; apertura y cierre de una ventana Kate real sin errores de JS en
-el journal de `plasma-kwin_wayland`. La persistencia tras reinicio de KWin
-no se ha probado reiniciando el compositor, pero depende solo de las claves
-`[Plugins]` ya escritas y leídas con `kreadconfig6 --file kwinrc`.
+Verified live (Wayland, Plasma 6.8.4): `isEffectLoaded` = `true` for
+the 4 `caelestial_*` and `false` for the built-ins; `node --check` OK on the
+4 `main.js`; opening and closing a real Kate window without JS errors in
+the `plasma-kwin_wayland` journal. Persistence after a KWin restart had
+not been tested by restarting the compositor, but it depends only on the
+`[Plugins]` keys already written and read with `kreadconfig6 --file kwinrc`.
 
-Actualización (2026-12-23, tras reinicio): `systemctl --user restart
-plasma-kwin_wayland` (nuevo PID 96516, 23:13:38) recargó automáticamente las
-4 `caelestial_*` (`isEffectLoaded=true`) y dejó los integrados en `false`.
-Antes del reinicio se ejercitaron maximizar/desmaximizar y
-minimizar/desminimizar con un script de KWin (`setMaximize` + `minimized`)
-y un popup con `notify-send`, sin errores de JS en el journal; una ventana
-Kate abierta y cerrada tras el reinicio tampoco generó errores.
+Update (2026-12-23, after restart): `systemctl --user restart
+plasma-kwin_wayland` (new PID 96516, 23:13:38) automatically reloaded the
+4 `caelestial_*` (`isEffectLoaded=true`) and left the built-ins at `false`.
+Before the restart, maximize/unmaximize and minimize/unminimize were
+exercised with a KWin script (`setMaximize` + `minimized`) and a popup
+with `notify-send`, without JS errors in the journal; a Kate window opened
+and closed after the restart also produced no errors.
 
-Renombrado completo (2026-12-23): los 4 efectos pasan de `caelestial_*` a
-`nei_{scale,maximize,squash,fadingpopups}` (nombre visible
-«NeiAnimations …»), sin cambiar curvas ni duraciones. Descargados en
-caliente, instalados en `~/.local/share/kwin/effects/nei_*`, claves
-`caelestial_*Enabled` eliminadas de `kwinrc` y `nei_*Enabled=true` escritas,
-y recargados: `isEffectLoaded=true` para los 4 y `isEffectSupported=true`.
-Paquete fuente: `nei-animations/` (generado por
-`/tmp/opencode/build_caelestial.py`, renombrado en su salida).
+Full rename (2026-12-23): the 4 effects go from `caelestial_*` to
+`nei_{scale,maximize,squash,fadingpopups}` (visible name
+"NeiAnimations …"), without changing curves or durations. Unloaded hot,
+installed in `~/.local/share/kwin/effects/nei_*`, `caelestial_*Enabled`
+keys removed from `kwinrc` and `nei_*Enabled=true` written, and reloaded:
+`isEffectLoaded=true` for the 4 and `isEffectSupported=true`.
+Source package: `nei-animations/` (generated by
+`/tmp/opencode/build_caelestial.py`, renamed in its output).
