@@ -11,7 +11,7 @@ transitions.
 
 ## Demo
 
-[Download the demo video](neianimations-demo.mp4) (28 s, H.264)
+https://github.com/user-attachments/assets/78de71e0-4457-4fae-aba4-85ca87d4e28b
 
 ## Installation
 
